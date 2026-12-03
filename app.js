@@ -243,14 +243,9 @@ function jPage(kind,a){
   const b=el('button','jart'),i=el('img',a.px?'px':'');b.type='button';i.src=a.img;i.alt=a.title||'Artwork';i.draggable=false;b.append(i);
   b.setAttribute('aria-label','Enlarge '+(a.title||'artwork'));
   b.onclick=()=>{if(jDragged)return;const z=$('#zoomed'),zi=el('img',a.px?'px':'');zi.src=a.img;zi.alt=a.title||'';z.replaceChildren(zi);z.hidden=false};
-  const cap=el('div','jcap');
-  if(a.title)cap.append(el('h3','',a.title));
-  const meta=[a.medium,a.when].filter(Boolean).join(', ');if(meta)cap.append(el('p','meta',meta));
-  if(a.note)cap.append(el('p','',a.note));
-  const href=safeLink(a.url);if(href){const l=el('a','project-link','Open project');l.href=href;l.target='_blank';l.rel='noopener';cap.append(l)}
-  p.append(b,cap);
+  p.append(b);   // pictures only: titles stay as alt text for screen readers, no captions on the page
  }else if(kind==='intro'){
-  p.append(el('h2','','Journal'),el('p','','Drawings by '+C.card.name+'.'),el('p','meta',art.length+(art.length===1?' piece inside.':' pieces inside, one on each page.')),el('p','hint','Drag the slider below, scroll, or swipe the book to turn the pages.'));
+  p.append(el('h2','','Journal'),el('p','','Some of the digital and analogue art I’ve made.'));
  }else if(kind==='end'){
   p.append(el('h2','','The end'),el('p','meta','Thanks for looking.'));
  }

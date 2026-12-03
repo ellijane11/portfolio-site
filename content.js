@@ -6,9 +6,9 @@ window.CONTENT = {
   sample: true,
 
   card: {
-    name: "Your Name",
-    role: "Artist and illustrator",
-    photo: "",                          // e.g. "art/me.jpg" (empty shows the silhouette)
+    name: "Ellie",
+    role: "Web developer and artist",
+    photo: "art/me.webp",               // empty shows the silhouette
     number: "0001",
     facts: [
       ["Based in", "A small desk by a big window"],
@@ -16,12 +16,12 @@ window.CONTENT = {
       ["Tools", "Aseprite, Procreate, pencil"],
       ["Open to", "Commissions and collaborations"]
     ],
-    about: "I draw quiet places: shops after closing, machines left running, gardens that took the building back. This card has the short version. The journal has the rest.",
+    about: "I enjoy drawing. I combine creativity with web development to bring my ideas to life.",
     likes: ["Night walks", "Old handhelds", "Ferns", "Vending machine coffee"]
   },
 
-  // One artwork per journal page, in this order. title / medium / when / note are optional
-  // captions shown under each picture; leave them "" to show nothing.
+  // One artwork per journal page, in this order. Pages show only the picture;
+  // title is used as its description for screen readers.
   journal: [
     { title: "Tiger",              when: "", medium: "",         src: "art/01-tiger.webp",              note: "" },
     { title: "Tigers and stars",   when: "", medium: "",         src: "art/02-tigers-and-stars.webp",   note: "" },
