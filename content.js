@@ -1,9 +1,8 @@
 /* EVERYTHING YOU NEED TO EDIT IS IN THIS FILE.
    Art:   put pictures in the art folder, then use  src: "art/my-painting.png"
    Music: put songs in the music folder, then use   src: "music/my-song.mp3"
-   Set sample to false once the details are yours, and the sample notes disappear. */
+   Contacts: the telephone shows the links in  keys  below. */
 window.CONTENT = {
-  sample: true,
 
   card: {
     name: "Ellie",
@@ -16,8 +15,8 @@ window.CONTENT = {
       ["Tools", "Aseprite, Procreate, pencil"],
       ["Open to", "Commissions and collaborations"]
     ],
-    about: "I enjoy drawing. I combine creativity with web development to bring my ideas to life.",
-    likes: ["Night walks", "Old handhelds", "Ferns", "Vending machine coffee"]
+    about: "I enjoy drawing. I combine creativity with web development to bring my ideas to life. I work in both digital and analogue art, from sketchbook pages and ink to pixel art and painting apps. On the web side, I like building small, playful projects that feel personal and fun to use. Movies, fashion and everyday moments keep feeding me new ideas.",
+    likes: ["Night walks", "Old handhelds", "Ferns", "Movies", "Fashion"]
   },
 
   // One artwork per journal page, in this order. Pages show only the picture;
@@ -33,17 +32,17 @@ window.CONTENT = {
     { title: "Folded sketchbook",  when: "", medium: "",         src: "art/08-folded-sketchbook.webp",  note: "" }
   ],
 
-  // Leave src empty to keep a built-in sample tune (there are three).
+  // Leave src empty to use a built-in tune (there are three).
   music: [
-    { title: "Rust Season",  artist: "Sample tune", src: "" },
-    { title: "Closing Time", artist: "Sample tune", src: "" },
-    { title: "Vine Line",    artist: "Sample tune", src: "" }
+    { title: "Rust Season",  artist: "", src: "" },
+    { title: "Closing Time", artist: "", src: "" },
+    { title: "Vine Line",    artist: "", src: "" }
   ],
 
-  // Add a url and the key starts working. Email looks like "mailto:you@example.com".
+  // Telephone contacts. Email links look like "mailto:you@example.com".
   keys: [
-    { label: "Email",     hint: "Write to me",         url: "" },
-    { label: "Instagram", hint: "New drawings",        url: "" },
-    { label: "Shop",      hint: "Prints and stickers", url: "" }
+    { label: "Email",     hint: "shivaaanib@gmail.com", url: "mailto:shivaaanib@gmail.com" },
+    { label: "Instagram", hint: "@shivaani._.b",        url: "https://www.instagram.com/shivaani._.b/" },
+    { label: "LinkedIn",  hint: "Shivaani B",           url: "https://www.linkedin.com/in/shivaani-b-a1666a324/" }
   ]
 };
