@@ -20,14 +20,17 @@ window.CONTENT = {
     likes: ["Night walks", "Old handhelds", "Ferns", "Vending machine coffee"]
   },
 
-  // Leave src empty to keep a sample drawing (there are six).
+  // One artwork per journal page, in this order. title / medium / when / note are optional
+  // captions shown under each picture; leave them "" to show nothing.
   journal: [
-    { title: "Low tide moon",   when: "2026", medium: "Pixel, 96 by 72", src: "", note: "Started as a test of three blues. The reflection took longer than everything else put together." },
-    { title: "Last train home", when: "2026", medium: "Pixel, 96 by 72", src: "", note: "The seat across the aisle was empty, so I drew the window instead." },
-    { title: "Still selling",   when: "2025", medium: "Pixel, 96 by 72", src: "", note: "Nobody has refilled it in years and the light still comes on at six." },
-    { title: "Sky whale",       when: "2025", medium: "Pixel, 96 by 72", src: "", note: "From a dream. It was much bigger than this and did not make a sound." },
-    { title: "Under the caps",  when: "2025", medium: "Pixel, 96 by 72", src: "", note: "Forest floor study. The glow is two colours, laid in dots." },
-    { title: "Window, 4 pm",    when: "2024", medium: "Pixel, 96 by 72", src: "", note: "The light lasts about eleven minutes. I drew it over a week." }
+    { title: "Tiger",              when: "", medium: "",         src: "art/01-tiger.webp",              note: "" },
+    { title: "Tigers and stars",   when: "", medium: "",         src: "art/02-tigers-and-stars.webp",   note: "" },
+    { title: "Sketchbook faces",   when: "", medium: "",         src: "art/03-sketchbook-faces.webp",   note: "" },
+    { title: "Pixel portrait",     when: "", medium: "",         src: "art/04-pixel-portrait.webp",     note: "" },
+    { title: "Beetle",             when: "", medium: "",         src: "art/05-beetle.webp",             note: "" },
+    { title: "Fish",               when: "", medium: "MS Paint", src: "art/06-fish.webp",               note: "" },
+    { title: "Figure study",       when: "", medium: "",         src: "art/07-figure.webp",             note: "" },
+    { title: "Folded sketchbook",  when: "", medium: "",         src: "art/08-folded-sketchbook.webp",  note: "" }
   ],
 
   // Leave src empty to keep a built-in sample tune (there are three).

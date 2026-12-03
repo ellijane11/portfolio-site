@@ -120,7 +120,7 @@ function show(id){
  $('#veil').hidden=false;$('#veil').scrollTop=0;
  document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+id);
  $('#room').inert=$('#bar').inert=true;$('#samplenote').hidden=!C.sample;
- if(id==='journal'){spread=0;page()}else if(id==='mp3')drawM();else if(id==='id'){side=0;card()}
+ if(id==='journal')buildJournal();else if(id==='mp3')drawM();else if(id==='id'){side=0;card()}
  run($('#veil'),[{opacity:0},{opacity:1}],{duration:260});
  if(id==='id')run($('.hang'),[{transform:'translateY(-60px) rotate(7deg)'},{transform:'rotate(-4deg)'},{transform:'rotate(2deg)'},{transform:'none'}],{duration:1300,easing:'ease-out'});
  if(id==='keys'){
@@ -232,39 +232,87 @@ function scene(n){
 }
 const art=C.journal.map((a,i)=>({...a,px:!a.src,img:a.src||scene(i)}));
 
-/* journal */
-let spread=0,turning=false;
-function pic(a,click){const b=el('button','pic'),i=el('img',a.px?'px':'');b.type='button';i.src=a.img;i.alt=a.title;b.append(i);b.onclick=click;return b}
-function page(){
- const L=$('.pg.left'),R=$('.pg.right');L.replaceChildren();R.replaceChildren();
- if(!spread){
-  L.append(el('h2','','Journal'),el('p','','Drawings by '+C.card.name+'.'),el('p','meta',art.length+(art.length===1?' drawing inside.':' drawings inside. Pick one, or turn the page.')));
-  const g=el('div','thumbs');
-  art.forEach((a,i)=>{const b=pic(a,()=>turn(i+1));b.setAttribute('aria-label','Open '+a.title);g.append(b)});
-  R.append(g);
- }else{
-  const a=art[spread-1],b=pic(a,()=>{const z=$('#zoomed'),i=el('img',a.px?'px':'');i.src=a.img;i.alt=a.title;z.replaceChildren(i);z.hidden=false});
-  b.setAttribute('aria-label','Enlarge '+a.title);
-  L.append(b);R.append(el('h2','',a.title),el('p','meta',[a.medium,a.when].filter(Boolean).join(', ')),el('p','',a.note));
+/* journal: a flipbook with one artwork per page. The slider (or scrolling / swiping
+   over the book) sets exactly how far the pages have turned, so visitors flip as
+   slowly or as quickly as they like. jT = 0 is the first spread, jN the last. */
+let jT=0,jN=0,sheets=[],jTween=0,jSnap=0,jShown=0,jSound=0,jDragged=false;
+function safeLink(url){return /^(https?:\/\/|mailto:|tel:)/i.test((url||'').trim())?url.trim():''}
+function jPage(kind,a){
+ const p=el('div','jp '+kind);
+ if(kind==='art'){
+  const b=el('button','jart'),i=el('img',a.px?'px':'');b.type='button';i.src=a.img;i.alt=a.title||'Artwork';i.draggable=false;b.append(i);
+  b.setAttribute('aria-label','Enlarge '+(a.title||'artwork'));
+  b.onclick=()=>{if(jDragged)return;const z=$('#zoomed'),zi=el('img',a.px?'px':'');zi.src=a.img;zi.alt=a.title||'';z.replaceChildren(zi);z.hidden=false};
+  const cap=el('div','jcap');
+  if(a.title)cap.append(el('h3','',a.title));
+  const meta=[a.medium,a.when].filter(Boolean).join(', ');if(meta)cap.append(el('p','meta',meta));
+  if(a.note)cap.append(el('p','',a.note));
+  const href=safeLink(a.url);if(href){const l=el('a','project-link','Open project');l.href=href;l.target='_blank';l.rel='noopener';cap.append(l)}
+  p.append(b,cap);
+ }else if(kind==='intro'){
+  p.append(el('h2','','Journal'),el('p','','Drawings by '+C.card.name+'.'),el('p','meta',art.length+(art.length===1?' piece inside.':' pieces inside, one on each page.')),el('p','hint','Drag the slider below, scroll, or swipe the book to turn the pages.'));
+ }else if(kind==='end'){
+  p.append(el('h2','','The end'),el('p','meta','Thanks for looking.'));
  }
- $('#count').textContent=spread?`${spread} of ${art.length}`:'Contents';
- $('#prev').disabled=!spread;$('#next').disabled=spread===art.length;
+ return p;
 }
-async function turn(d){
- const n=Math.max(0,Math.min(art.length,spread+d));
- if(turning||n===spread)return;
- turning=true;sfx.page();
- const f=$('.leaf'),fwd=n>spread;f.hidden=calm;
- if(innerWidth<=700){
-  await run(f,[{opacity:0},{opacity:1}],{duration:130});spread=n;page();
-  await run(f,[{opacity:1},{opacity:0}],{duration:160});
- }else{
-  const k=[{transform:'rotateY(0)'},{transform:'rotateY(-180deg)'}],p=run(f,fwd?k:k.reverse(),{duration:560,easing:'ease-in-out'});
-  await wait(260);spread=n;page();await p;
+function buildJournal(){
+ const pages=[jPage('intro'),...art.map(a=>jPage('art',a))];
+ if(pages.length%2===0)pages.push(jPage('blank'));   // keep the last page on the right
+ pages.push(jPage('end'));
+ const fb=$('#flipbook');fb.replaceChildren();sheets=[];
+ const base=(p,side)=>{const f=el('div','jface base '+side);f.append(p);fb.append(f)};
+ base(pages[0],'left');base(pages.at(-1),'right');
+ for(let i=1;i<pages.length-1;i+=2){   // each sheet: a right-hand page on the front, the next left-hand page on the back
+  const s=el('div','jsheet'),fr=el('div','jface front'),bk=el('div','jface back');
+  fr.append(pages[i],el('i','shade'));bk.append(pages[i+1],el('i','shade'));s.append(fr,bk);fb.append(s);sheets.push(s);
  }
- f.hidden=true;turning=false;
+ jN=sheets.length;$('#journal-scrub').max=jN;jTween++;jShown=0;jPersp();setJ(0);
 }
-$('#prev').onclick=()=>turn(-1);$('#next').onclick=()=>turn(1);
+// keep the 3D depth in proportion to the book so a turning page never swings far off the book
+function jPersp(){const fb=$('#flipbook');if(fb.clientWidth)fb.style.perspective=Math.round(fb.clientWidth*3.2)+'px'}
+addEventListener('resize',()=>{if(open==='journal')jPersp()});
+function setJ(t){
+ jT=Math.max(0,Math.min(jN,t));
+ sheets.forEach((s,i)=>{
+  const p=Math.max(0,Math.min(1,jT-i)),z=(p<.5?jN-i:i+1)*.5;
+  s.style.transform=`translateZ(${z}px) rotateY(${-180*p}deg)`;
+  const sh=Math.sin(p*Math.PI)*.35;for(const e of s.querySelectorAll('.shade'))e.style.opacity=sh;
+ });
+ const r=Math.round(jT),now=performance.now();
+ if(r!==jShown){jShown=r;if(now-jSound>90){jSound=now;sfx.page()}}
+ $('#count').textContent=r===0?'Contents':r===jN?'The end':`Pages ${2*r} to ${Math.min(2*r+1,art.length)} of ${art.length}`;
+ $('#journal-scrub').value=jT;
+}
+function tweenJ(to,ms){
+ const tk=++jTween,from=jT,s=performance.now();
+ if(calm||ms<=0||from===to){setJ(to);return}
+ (function f(now){
+  if(tk!==jTween)return;
+  const u=Math.min(1,(now-s)/ms),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+  setJ(from+(to-from)*e);if(u<1)requestAnimationFrame(f);
+ })(s);
+}
+const snapJ=()=>tweenJ(Math.round(jT),280);
+function turn(d){tweenJ(Math.max(0,Math.min(jN,d>0?Math.floor(jT+1e-6)+1:Math.ceil(jT-1e-6)-1)),700)}
+{
+ const scrub=$('#journal-scrub'),book=$('#p-journal .book');
+ scrub.addEventListener('input',()=>{jTween++;setJ(Number(scrub.value))});
+ scrub.addEventListener('change',snapJ);
+ scrub.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'||e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();e.stopPropagation();turn(e.key==='ArrowRight'||e.key==='ArrowUp'?1:-1)}});
+ book.addEventListener('wheel',e=>{
+  e.preventDefault();jTween++;
+  const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+  setJ(jT+d*(e.deltaMode===1?.05:.0016));clearTimeout(jSnap);jSnap=setTimeout(snapJ,220);
+ },{passive:false});
+ book.addEventListener('pointerdown',e=>{
+  if(e.button>0)return;
+  const w=book.getBoundingClientRect().width/2,x0=e.clientX,t0=jT;jDragged=false;
+  const mv=ev=>{const dx=ev.clientX-x0;if(!jDragged&&Math.abs(dx)>6){jDragged=true;jTween++}if(jDragged)setJ(t0-dx/w)};
+  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);if(jDragged){snapJ();setTimeout(()=>jDragged=false,0)}};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);
+ });
+}
 $('#zoomed').onclick=()=>$('#zoomed').hidden=true;
 
 /* id card */
