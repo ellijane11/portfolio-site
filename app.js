@@ -15,7 +15,7 @@ const ITEMS=[
  {id:'journal',name:'Journal',box:[412,391,115,124],tray:.62},
  {id:'mp3',name:'MP3',box:[529,390,121,151],tray:.5},
  {id:'id',name:'ID card',box:[417,516,84,103],tray:.72},
- {id:'keys',name:'Telephone',asset:'telephone.svg',box:[564,546,68,71],tray:.9}];
+ {id:'keys',name:'Telephone',asset:'telephone.png',box:[564,546,68,71],tray:.9}];
 const by=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
 const stage=$('#stage');
 let sel='journal',busy=false,open=null,near=false,cam={s:1,x:0,y:0};
